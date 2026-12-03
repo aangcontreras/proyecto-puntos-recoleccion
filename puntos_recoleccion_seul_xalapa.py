@@ -2,14 +2,13 @@
 # requires-python = ">=3.10"
 # dependencies = [
 #     "marimo",
-#     "polars>=1.0",
+#     "pandas",
 #     "osmnx>=2.0",
 #     "geopandas>=1.0",
 #     "networkx>=3.2",
 #     "scipy",
 #     "numpy",
 #     "plotly>=5.24",
-#     "charset-normalizer",
 # ]
 #
 # [tool.marimo.display]
@@ -38,7 +37,7 @@ def _():
     import numpy as np
     import plotly.graph_objects as go
     import plotly.io as pio
-    import polars as pl
+    import pandas as pd
     from plotly.colors import qualitative
     from scipy.spatial import cKDTree
 
@@ -58,7 +57,7 @@ def _():
         mo,
         np,
         nx,
-        pl,
+        pd,
         qualitative,
     )
 
@@ -328,19 +327,18 @@ def _(Path, mo):
 
 
 @app.cell(hide_code=True)
-def _(ARCHIVO_ESTACIONES, DONG_SEUL, MARGEN_M, existe, io, leer_texto, mo, np, pl):
+def _(ARCHIVO_ESTACIONES, DONG_SEUL, MARGEN_M, existe, io, leer_texto, mo, np, pd):
     mo.stop(
         not existe(ARCHIVO_ESTACIONES),
         mo.md(f"Falta `{ARCHIVO_ESTACIONES}`. Genéralo con `python preparar_estaciones.py ARCHIVO_ORIGINAL.csv`."),
     )
 
     def leer_csv_utf8(ruta):
-        # El archivo está en UTF-8 con BOM (para Excel); se quita el BOM al decodificar y Polars recibe UTF-8 limpio.
-        texto = leer_texto(ruta)
-        return pl.read_csv(io.BytesIO(texto.encode("utf-8")), schema_overrides={"telefono": pl.Utf8})
+        # El archivo está en UTF-8 con BOM (para Excel); leer_texto quita el BOM. Las celdas vacías quedan como "".
+        return pd.read_csv(io.StringIO(leer_texto(ruta)), dtype={"telefono": str}, keep_default_na=False)
 
     ESTACIONES_TODAS = leer_csv_utf8(ARCHIVO_ESTACIONES)
-    ESTACIONES = ESTACIONES_TODAS.filter(pl.col("dong_ko") == DONG_SEUL)
+    ESTACIONES = ESTACIONES_TODAS[ESTACIONES_TODAS["dong_ko"] == DONG_SEUL].reset_index(drop=True)
 
     def _haversine_m(lat1, lon1, lat2, lon2):
         p1, p2 = np.radians(lat1), np.radians(lat2)
@@ -362,15 +360,14 @@ def _(ARCHIVO_ESTACIONES, DONG_SEUL, MARGEN_M, existe, io, leer_texto, mo, np, p
 
 
 @app.cell(hide_code=True)
-def _(ARCHIVO_REGLAS, DONG_SEUL, existe, leer_csv_utf8, pl):
+def _(ARCHIVO_REGLAS, DONG_SEUL, existe, leer_csv_utf8):
     # Reglas oficiales de basura doméstica (생활쓰레기배출정보): fila de la zona que incluye al dong elegido
     REGLAS_SEUL = None
     if existe(ARCHIVO_REGLAS):
-        _r = leer_csv_utf8(ARCHIVO_REGLAS).filter(
-            pl.col("dongs_ko").str.split("+").list.contains(pl.lit(DONG_SEUL))
-        )
-        if _r.height:
-            REGLAS_SEUL = _r.row(0, named=True)
+        _r = leer_csv_utf8(ARCHIVO_REGLAS)
+        _r = _r[_r["dongs_ko"].str.split("+").apply(lambda dongs: DONG_SEUL in dongs)]
+        if len(_r):
+            REGLAS_SEUL = _r.iloc[0].to_dict()
     return (REGLAS_SEUL,)
 
 
@@ -384,20 +381,20 @@ def _(
     compacto,
     enlace,
     mo,
-    pl,
+    pd,
 ):
-    _est = ESTACIONES_TODAS.group_by("dong_ko", "dong").agg(
-        pl.len().alias("estaciones"),
-        (pl.col("estado") == "en operación").sum().alias("activas"),
+    _est = (
+        ESTACIONES_TODAS.assign(activa=ESTACIONES_TODAS["estado"] == "en operación")
+        .groupby(["dong_ko", "dong"], as_index=False)
+        .agg(estaciones=("activa", "size"), activas=("activa", "sum"))
     )
-    _pob = pl.DataFrame({"dong_ko": list(POBLACION_DONGS_2020), "poblacion_2020": list(POBLACION_DONGS_2020.values())})
-    _tabla = (
-        _est.join(_pob, on="dong_ko", how="left")
-        .with_columns((pl.col("poblacion_2020") - POBLACION_LOMAS_VERDES_2020).alias("diferencia_con_Lomas_Verdes"))
-        .sort(pl.col("diferencia_con_Lomas_Verdes").abs())
-        .select("dong", "poblacion_2020", "diferencia_con_Lomas_Verdes", "estaciones", "activas")
-    )
-    _e = _est.filter(pl.col("dong_ko") == DONG_SEUL).join(_pob, on="dong_ko").row(0, named=True)
+    _pob = pd.DataFrame({"dong_ko": list(POBLACION_DONGS_2020), "poblacion_2020": list(POBLACION_DONGS_2020.values())})
+    _tabla = _est.merge(_pob, on="dong_ko", how="left")
+    _tabla["diferencia_con_Lomas_Verdes"] = _tabla["poblacion_2020"] - POBLACION_LOMAS_VERDES_2020
+    _tabla = _tabla.sort_values("diferencia_con_Lomas_Verdes", key=abs, kind="stable")[
+        ["dong", "poblacion_2020", "diferencia_con_Lomas_Verdes", "estaciones", "activas"]
+    ].reset_index(drop=True)
+    _e = _est[_est["dong_ko"] == DONG_SEUL].merge(_pob, on="dong_ko").iloc[0].to_dict()
     mo.vstack(
         [
             compacto(
@@ -647,8 +644,8 @@ def _(
         res, res_xy = _dentro(crudo["residuos"], ventana, crs)
         oficiales = None
         if clave == "seul":
-            oficiales = dict(xy=_a_xy(ESTACIONES["lat"].to_list(), ESTACIONES["lon"].to_list(), crs),
-                             filas=ESTACIONES.to_dicts())
+            oficiales = dict(xy=_a_xy(ESTACIONES["lat"].tolist(), ESTACIONES["lon"].tolist(), crs),
+                             filas=ESTACIONES.to_dict("records"))
         return dict(
             clave=clave, caso=CASOS[clave], centro=centro, fuente_centro=meta["fuente_centro"], crs=crs, cxy=cxy,
             ventana=ventana, fuente_ventana=meta["fuente_ventana"], area_km2=round(ventana.area / 1e6, 3),
@@ -1866,7 +1863,6 @@ def _(
     REGLAS_SEUL,
     compacto,
     enlace,
-    pl,
 ):
     _e, _c, _g = ESTRUCTURA["seul"], CARTERO["seul"], REGLAS_SEUL
     _basura = (
@@ -1879,8 +1875,8 @@ def _(
 
         * **Residuos generales, puerta a puerta.** Bolsa de pago frente al domicilio: {_basura}.
           Fuente: {enlace("reglas de Seongdong", FUENTES["reglas_localdata"])}, {enlace("estándar nacional", FUENTES["reglas_datagokr"])}.
-        * **Reciclables, puntos fijos.** {ESTACIONES.height} estaciones oficiales, de las cuales
-          {ESTACIONES.filter(pl.col('estado') == 'en operación').height} se encuentran en operación.
+        * **Reciclables, puntos fijos.** {len(ESTACIONES)} estaciones oficiales, de las cuales
+          {(ESTACIONES['estado'] == 'en operación').sum()} se encuentran en operación.
           Fuente: {enlace("data.go.kr n.º 15089646", FUENTES["estaciones"])}, {enlace("sitio del distrito", FUENTES["estaciones_sd"])}.
         * **Población:** {POBLACION['seul']:,} habitantes (censo 2020, {enlace("KOSTAT", FUENTES["pob_seongdong"])}).
 
@@ -2009,10 +2005,10 @@ def _(
     enunciado,
     figura_grados,
     mo,
-    pl,
+    pd,
 ):
     _s, _x = ESTRUCTURA["seul"], ESTRUCTURA["xalapa"]
-    _t = pl.DataFrame({
+    _t = pd.DataFrame({
         "Indicador": list(_s),
         "Songjeong-dong": [str(v) for v in _s.values()],
         "Lomas Verdes": [str(v) for v in _x.values()],
