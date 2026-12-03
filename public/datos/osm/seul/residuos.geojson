@@ -1,0 +1,32 @@
+{
+"type": "FeatureCollection",
+"name": "residuos",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0735718, 37.5577358 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0704086, 37.5530942 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0704029, 37.5530942 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.065209, 37.5440399 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0652034, 37.5440399 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0752318, 37.5467707 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0752261, 37.5467707 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0769976, 37.5528018 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0769919, 37.5528018 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0770932, 37.5521845 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0770875, 37.5521845 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0754915, 37.5490118 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0754858, 37.5490118 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0723511, 37.5431212 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0723455, 37.5431212 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0781694, 37.5572996 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0781638, 37.5572996 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0750317, 37.5588735 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.075026, 37.5588735 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.0756201, 37.558774 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0756145, 37.558774 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0601815, 37.5619257 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_basket" }, "geometry": { "type": "Point", "coordinates": [ 127.0578529, 37.5628951 ] } },
+{ "type": "Feature", "properties": { "amenity": "recycling" }, "geometry": { "type": "Point", "coordinates": [ 127.057763996980725, 37.5585178 ] } },
+{ "type": "Feature", "properties": { "amenity": "waste_transfer_station" }, "geometry": { "type": "Point", "coordinates": [ 127.064827758518277, 37.54476995 ] } }
+]
+}
