@@ -1,0 +1,23 @@
+[project]
+name = "residuos-grafos"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "geopandas>=1.2.0",
+    "marimo[recommended]>=0.26.0",
+    "networkx>=3.7",
+    "numpy>=2.5.5",
+    "osmnx>=2.2.0",
+    "plotly>=7.2.0",
+    "scipy>=1.18.1",
+    "shapely>=2.2.0",
+]
+
+[project.scripts]
+residuos-grafos = "residuos_grafos:main"
+
+[build-system]
+requires = ["uv_build>=0.12.11,<0.13.0"]
+build-backend = "uv_build"

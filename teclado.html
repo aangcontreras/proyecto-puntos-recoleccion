@@ -1,0 +1,11 @@
+<script>
+  // Con un control deslizante seleccionado, las flechas mueven el control y no cambian de diapositiva.
+  // Se escucha en <body>: el control ya recibió la tecla, pero el cambio de diapositiva (en document) todavía no.
+  document.addEventListener("DOMContentLoaded", () => {
+    const teclas = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
+    document.body.addEventListener("keydown", (e) => {
+      const foco = e.composedPath()[0];
+      if (teclas.includes(e.key) && foco.getAttribute?.("role") === "slider") e.stopPropagation();
+    });
+  });
+</script>

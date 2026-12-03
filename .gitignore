@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Exportación web (se genera con exportar_web.sh)
+web/
+
+# Cachés locales
+cache/
+__marimo__/
